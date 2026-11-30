@@ -1,108 +1,180 @@
-# MarketMind AI — Small Business Sales Intelligence Platform (Milestone 1)
+# MarketMind AI
+### AI-Powered Small-Business Sales Forecasting and Revenue Growth Intelligence Platform
 
-MarketMind AI is an enterprise-grade sales and inventory intelligence platform tailored for small and medium retail businesses. It centralizes Point-of-Sale (POS) transaction streams, cleans dirty data via automated Python ETL pipelines, persists structured records in a relational database, and renders role-aware analytics dashboards via FastAPI and React.
+MarketMind AI is a data-driven business intelligence platform designed to help small and medium-sized retail businesses understand sales performance, forecast revenue, analyze customer segments, and make informed business decisions.
 
----
+Developed as part of the **Infosys Springboard Internship 7.0 (B3)**, the project combines data analytics, machine learning, and an interactive dashboard to turn retail transaction data into actionable business insights.
 
-## 📁 Repository Structure
+## Key Features
 
-```
-marketmind-ai/
-├── backend/                  # FastAPI Application & Data Prep Engine
-│   ├── data_prep/            # Python Data Pipeline
-│   │   ├── generate_raw_data.py   # Synthetic raw POS data generator
-│   │   ├── clean_data.py        # Data cleaning & deduplication engine
-│   │   └── load_db.py           # Database seeder (schema + clean CSVs)
-│   ├── routers/              # API Routers (auth, users, sales, inventory, analytics)
-│   │   ├── auth.py              # JWT authentication endpoints (login, register, me)
-│   │   ├── users.py             # User administration endpoints (RBAC)
-│   │   ├── sales.py             # Sales transaction endpoints
-│   │   ├── inventory.py         # Inventory & reorder stock endpoints
-│   │   └── analytics.py         # Summary metrics & category breakdown
-│   ├── auth.py               # Security module (Bcrypt hashing, PyJWT tokens, RBAC dependencies)
-│   ├── database.py           # SQLAlchemy Connection Engine
-│   ├── main.py               # FastAPI Web Entrypoint
-│   ├── models.py             # SQLAlchemy ORM Models
-│   ├── schemas.py            # Pydantic Schemas
-│   └── requirements.txt      # Python dependencies
-├── data/                     # Raw & Processed Datasets
-│   ├── raw/                  # Dirty POS CSV exports
-│   └── processed/            # Cleaned sales & inventory CSVs
-├── db/                       # Database Schema & SQLite Storage
-│   ├── schema.sql            # ANSI / SQLite DDL Schema Definition
-│   └── marketmind.db         # SQLite database file
-├── docs/                     # System & Design Documentation
-│   ├── architecture.md       # Architecture spec & Mermaid sequence/system diagrams
-│   ├── data_dictionary.md    # Field dictionary & data cleaning rules
-│   ├── db_schema.md          # ERD diagram & entity specification
-│   ├── objectives.md         # Problem statement, target personas & data flow
-│   └── wireframes.md         # Low-fi UI wireframes for auth & 4 dashboard roles
-├── frontend/                 # React SPA Client (Vite + Recharts + Lucide Icons)
-│   ├── src/
-│   │   ├── components/       # Header, KPICard, SalesChart, InventoryTable, LoginModal, etc.
-│   │   ├── App.jsx           # Main Dashboard React Application & Role Router
-│   │   ├── index.css         # Modern dark-mode & glassmorphism CSS design system
-│   │   └── main.jsx          # React DOM entrypoint
-│   ├── package.json          # Node dependencies
-│   └── vite.config.js        # Vite build configuration
-├── .gitignore
+- **Business Overview:** View important business metrics and sales summaries.
+- **Sales Trend Analysis:** Understand revenue patterns and sales performance over time.
+- **Revenue Forecasting:** Generate revenue forecasts and compare forecasting models.
+- **Forecast Model Performance:** Review model evaluation results.
+- **Customer Segmentation:** Group customers based on purchasing behavior.
+- **Product Recommendations:** Generate product suggestions using customer purchase patterns.
+- **Inventory Recommendations:** Support inventory-related business decisions.
+- **Business Reporting:** Download business reports and dashboard data.
+- **Role-Aware Access:** Provide dashboard access based on configured user roles.
+
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | Streamlit, Python |
+| Backend | FastAPI, Uvicorn |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn, XGBoost, Prophet |
+| Database | SQLite |
+| API Communication | REST APIs, Requests |
+| Version Control | Git, GitHub |
+
+## Project Structure
+
+```text
+AI-Powered-Small-Business-Sales-Forecasting-and-Revenue-Growth-Intelligence-Platform/
+│
+├── backend/                  # FastAPI backend and API logic
+│   ├── main.py
+│   └── requirements.txt
+│
+├── frontend/
+│   └── app.py                # Streamlit dashboard
+│
+├── data/                     # Dataset and generated analytical outputs
+│
+├── db/                       # Database files and schema
+│
+├── docs/                     # Project documentation
+│
+├── forecasting_models.py     # Revenue forecasting
+├── customer_segmentation.py  # Customer segmentation
+├── product_recommendations.py
+├── recommendation_engine.py
+├── association_rules.py
+├── churn_prediction.py
+├── anomaly_detection.py
+│
 └── README.md
 ```
 
----
+*The repository may contain additional supporting scripts and files.*
 
-## 🚀 How to Run Locally
+## Getting Started
+
+Follow these steps to run the project locally.
 
 ### Prerequisites
-- **Python 3.10+**
-- **Node.js 18+** & **npm**
 
-### Step 1: Initialize Database & Run Data Prep Pipeline
+- Python 3.10 or later
+- pip (Python package installer)
+- Git
+
+### 1. Clone the Repository
+
 ```bash
-# From project root
-python backend/data_prep/generate_raw_data.py
-python backend/data_prep/clean_data.py
-python backend/data_prep/load_db.py
+git clone https://github.com/springboardmentor160-debug/AI-Powered-Small-Business-Sales-Forecasting-and-Revenue-Growth-Intelligence-Platform.git
 ```
 
-### Step 2: Start the FastAPI Backend Server
-```bash
-# From project root:
-cd backend
-python -m uvicorn main:app --reload --port 8000
-```
-- **API Base URL**: `http://localhost:8000`
-- **Interactive Swagger Docs**: `http://localhost:8000/docs`
+Navigate to the project directory:
 
-### Step 3: Start the React Frontend Application
 ```bash
-# From project root:
-cd frontend
-npm install
-npm run dev
+cd AI-Powered-Small-Business-Sales-Forecasting-and-Revenue-Growth-Intelligence-Platform
 ```
-- **Client Application URL**: `http://localhost:3000`
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+For Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r backend/requirements.txt
+pip install streamlit pandas requests numpy scikit-learn xgboost prophet
+```
+
+Additional dependencies may be required depending on the model modules and the local environment.
+
+### 4. Start the FastAPI Backend
+
+From the project root, run:
+
+```bash
+python -m uvicorn backend.main:app --reload
+```
+
+The backend will be available at:
+
+- API: http://127.0.0.1:8000
+- API documentation: http://127.0.0.1:8000/docs
+
+Keep this terminal running.
+
+### 5. Start the Streamlit Dashboard
+
+Open a second terminal in the project root and run:
+
+```bash
+python -m streamlit run frontend/app.py
+```
+
+The dashboard will open at the local URL displayed in the terminal, usually:
+
+http://localhost:8501
+
+Keep both terminals running while using the application.
+
+## Machine Learning and Analytics Modules
+
+| Module | Purpose |
+|---|---|
+| Revenue Forecasting | Predict future revenue using forecasting models |
+| Customer Segmentation | Identify groups of customers with similar purchasing behavior |
+| Churn Prediction | Estimate customer churn risk |
+| Product Recommendations | Suggest products based on purchase patterns |
+| Association Rules | Identify relationships between frequently purchased products |
+| Anomaly Detection | Identify unusual transaction patterns |
+
+## Model Evaluation
+
+The project uses different evaluation metrics depending on the analytical task.
+
+- **Revenue Forecasting:** MAE, RMSE and R².
+- **Customer Segmentation:** Silhouette Score.
+- **Churn Prediction:** Accuracy, Precision, Recall, F1-score and ROC-AUC.
+- **Product Recommendations:** Precision@K and Recall@K.
+
+Model results depend on the dataset, feature engineering, evaluation method and model configuration. Predictions and recommendations should be treated as decision-support outputs rather than guaranteed business outcomes.
+
+## Application Workflow
+
+1. Retail transaction data is used for analysis.
+2. Data is processed and prepared for analytical modules.
+3. Machine learning models generate forecasts and customer or product insights.
+4. The FastAPI backend provides application data through API endpoints.
+5. The Streamlit dashboard presents business analytics and results.
+6. Users can explore insights and download available reports.
+
+## Future Enhancements
+
+- Improve forecasting and recommendation accuracy.
+- Expand dashboard analytics and reporting.
+- Strengthen automated testing and data validation.
+- Improve deployment and application scalability.
+- Add further business intelligence capabilities.
+
+## Acknowledgement
+
+This project was developed as part of the **Infosys Springboard Internship 7.0 (B3)**.
 
 ---
 
-## 🔐 Default Demo Accounts (JWT Authentication & RBAC)
-
-When launched, the client application displays a sleek JWT login portal with pre-configured shortcut logins:
-
-| Role | Username | Password | Access Scope |
-| :--- | :--- | :--- | :--- |
-| **Business Owner** | `owner` | `password123` | **Global View**: Access to overall revenue, net sales trends, top performing products, cross-store metrics. |
-| **Store Manager** | `manager` | `password123` | **Store View**: Enforced store isolation (`STORE-001`), stock replenishment alerts, SKU stock management. |
-| **Sales Executive** | `exec` | `password123` | **Terminal View**: Personal / terminal sales logs, quick product pricing & availability lookup. |
-| **Administrator** | `admin` | `password123` | **Control Center**: User administration (`/api/v1/users`), RBAC provisioning, infrastructure logs. |
-
----
-
-## 🎯 Milestone 1 Completed Stages
-
-- [x] **Data & Objectives**: Generated realistic dirty POS records (`transaction_id, date, product_id, product_name, category, quantity, unit_price, total_amount, store_id, customer_id, payment_method, stock_level, reorder_threshold`), wrote `data_dictionary.md` and `objectives.md`.
-- [x] **Design**: Authored `architecture.md`, `db_schema.md`, `schema.sql`, and `wireframes.md`.
-- [x] **Data Prep**: Developed Python ETL scripts (`generate_raw_data.py`, `clean_data.py`, `load_db.py`) and populated `marketmind.db`.
-- [x] **Initial Build**: Set up FastAPI backend routers and React single-page frontend application with responsive charts and card components.
-- [x] **Access Control**: Implemented JWT authentication (`POST /api/v1/auth/login`), password hashing, RBAC middleware, store-level data isolation, and user management (`/api/v1/users`).
-- [x] **GitHub**: Structured git commit history following stage progression, root README.md, and `.gitignore`.
+**MarketMind AI — Turning Retail Data into Actionable Business Insights.**
