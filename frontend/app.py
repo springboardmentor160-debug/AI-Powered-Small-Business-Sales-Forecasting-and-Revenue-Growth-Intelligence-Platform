@@ -6,6 +6,10 @@ import requests
 
 import pandas as pd
 
+# Resolve project/data paths from this file, not the terminal's working directory.
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(PROJECT_ROOT, "data")
+
 # =========================================
 
 # PAGE CONFIGURATION
@@ -20,6 +24,177 @@ st.set_page_config(
 
     layout="wide"
 
+)
+
+
+# =========================================
+# MARKETMIND AI - PREMIUM DARK THEME
+# =========================================
+
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --mm-bg: #0b1220;
+        --mm-panel: #111c2e;
+        --mm-panel-soft: #152238;
+        --mm-border: #263852;
+        --mm-text: #edf4ff;
+        --mm-muted: #9aacc4;
+        --mm-teal: #27d7c2;
+        --mm-blue: #579bff;
+    }
+
+    .stApp {
+        background: radial-gradient(circle at 12% 0%, #172b45 0%, #0b1220 42%, #080e19 100%);
+        color: var(--mm-text);
+        font-family: 'Inter', sans-serif;
+    }
+
+    [data-testid="stHeader"] {
+        background: rgba(11, 18, 32, 0.88);
+    }
+
+    [data-testid="stSidebar"] {
+        background: #0d1829;
+        border-right: 1px solid var(--mm-border);
+    }
+
+    [data-testid="stSidebar"] * {
+        color: var(--mm-text);
+    }
+
+    .block-container {
+        max-width: 1480px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    h1, h2, h3 {
+        color: #f3f7ff !important;
+        font-family: 'Inter', sans-serif !important;
+        letter-spacing: -0.5px;
+    }
+
+    h1 {
+        font-weight: 800 !important;
+        letter-spacing: -1px;
+    }
+
+    h2, h3 {
+        font-weight: 700 !important;
+    }
+
+    p, label, [data-testid="stCaptionContainer"] {
+        color: var(--mm-muted);
+    }
+
+    [data-testid="stMetric"] {
+        background: linear-gradient(145deg, #172740 0%, #111c2e 100%);
+        border: 1px solid #2b405d;
+        border-radius: 16px;
+        padding: 18px 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    [data-testid="stMetric"]:hover {
+        border-color: var(--mm-teal);
+        transform: translateY(-2px);
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #a9bad0 !important;
+        font-weight: 600;
+    }
+
+    [data-testid="stMetricValue"] {
+        color: #f5f8ff !important;
+        font-weight: 800;
+    }
+
+    [data-testid="stDataFrame"],
+    [data-testid="stTable"] {
+        border: 1px solid var(--mm-border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    [data-testid="stPlotlyChart"],
+    [data-testid="stVegaLiteChart"],
+    [data-testid="stArrowVegaLiteChart"] {
+        background: var(--mm-panel);
+        border: 1px solid var(--mm-border);
+        border-radius: 15px;
+        padding: 8px;
+    }
+
+    .stButton > button,
+    .stDownloadButton > button {
+        background: linear-gradient(105deg, #20cbb8 0%, #438ff0 100%);
+        color: #071321 !important;
+        border: 0;
+        border-radius: 10px;
+        font-weight: 700;
+        min-height: 42px;
+        transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .stButton > button:hover,
+    .stDownloadButton > button:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }
+
+    input, textarea {
+        background: #111c2e !important;
+        color: #f3f7ff !important;
+        border-radius: 9px !important;
+    }
+
+    [data-baseweb="select"] > div {
+        background: #111c2e;
+        border-color: var(--mm-border);
+        border-radius: 9px;
+    }
+
+    [data-testid="stExpander"],
+    [data-testid="stForm"] {
+        background: rgba(17, 28, 46, 0.86);
+        border: 1px solid var(--mm-border);
+        border-radius: 13px;
+    }
+
+    [data-testid="stForm"] {
+        padding: 18px;
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 12px;
+    }
+
+    hr {
+        border-color: #263852;
+        margin: 1.6rem 0;
+    }
+
+    footer {
+        visibility: hidden;
+    }
+
+    @media (max-width: 768px) {
+        .block-container {
+            padding: 1rem 0.8rem 2rem 0.8rem;
+        }
+        h1 {
+            font-size: 1.8rem !important;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 # =========================================
@@ -58,27 +233,45 @@ if "user_email" not in st.session_state:
 
 # =========================================
 
+@st.cache_data(ttl=30, show_spinner=False)
+def _get_cached_data(endpoint):
+    """Cache shared dashboard GET responses briefly to avoid repeat API calls."""
+    response = requests.get(
+        f"{API_URL}{endpoint}",
+        timeout=(3, 8)
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def get_data(endpoint):
-
+    """Load dashboard data; never cache the admin user list."""
     try:
-
-        response = requests.get(
-
-            f"{API_URL}{endpoint}",
-
-            timeout=10
-
-        )
-
-        if response.status_code == 200:
-
+        if endpoint == "/admin/users":
+            response = requests.get(
+                f"{API_URL}{endpoint}",
+                timeout=(3, 8)
+            )
+            response.raise_for_status()
             return response.json()
 
+        return _get_cached_data(endpoint)
+
+    except (requests.RequestException, ValueError):
         return None
 
-    except Exception:
 
-        return None
+@st.cache_data(show_spinner=False)
+def load_csv_cached(file_path, modified_time):
+    """Cache a local CSV and invalidate it when its modification time changes."""
+    return pd.read_csv(file_path)
+
+
+@st.cache_data(show_spinner=False)
+def load_file_bytes_cached(file_path, modified_time):
+    """Cache report bytes and invalidate the cache when the file changes."""
+    with open(file_path, "rb") as file:
+        return file.read()
 
 # =========================================
 
@@ -1022,7 +1215,7 @@ def dashboard():
 
     model_file = (
 
-        "data/forecast_model_comparison.csv"
+        os.path.join(DATA_DIR, "forecast_model_comparison.csv")
 
     )
 
@@ -1030,11 +1223,10 @@ def dashboard():
 
         try:
 
-            model_df = pd.read_csv(
-
-                model_file
-
-            )
+            model_df = load_csv_cached(
+                model_file,
+                os.path.getmtime(model_file)
+            ).copy()
 
             if (
 
@@ -1112,7 +1304,7 @@ def dashboard():
 
     business_report_file = (
 
-        "data/business_report.xlsx"
+        os.path.join(DATA_DIR, "business_report.xlsx")
 
     )
 
@@ -1124,15 +1316,10 @@ def dashboard():
 
         try:
 
-            with open(
-
+            report_bytes = load_file_bytes_cached(
                 business_report_file,
-
-                "rb"
-
-            ) as file:
-
-                report_bytes = file.read()
+                os.path.getmtime(business_report_file)
+            )
 
             st.download_button(
 
@@ -1521,258 +1708,6 @@ def dashboard():
                         "Could not connect to the recommendation API. "
                         f"Check that FastAPI is running. Details: {error}"
                     )
-
-    # =====================================
-    # MILESTONE 3: CUSTOMER CHURN RISK
-    # =====================================
-
-    st.markdown("---")
-    st.subheader("⚠️ Customer Churn Risk")
-    st.caption(
-        "Prioritize customers who may be at risk of becoming inactive. "
-        "These estimates use proxy inactivity labels, not verified churn outcomes."
-    )
-
-    churn_file = os.path.join("data", "customer_churn_predictions.csv")
-    churn_metrics_file = os.path.join("data", "churn_model_comparison.csv")
-
-    if os.path.exists(churn_file):
-        try:
-            churn_df = pd.read_csv(churn_file)
-
-            if churn_df.empty:
-                st.info("The churn prediction file contains no customer records.")
-            else:
-                # Normalize column names to make display tolerant of minor naming differences.
-                column_lookup = {str(col).strip().lower(): col for col in churn_df.columns}
-
-                def find_column(*candidates):
-                    for candidate in candidates:
-                        if candidate.lower() in column_lookup:
-                            return column_lookup[candidate.lower()]
-                    return None
-
-                churn_prob_col = find_column(
-                    "churn_probability", "probability", "churn_prob"
-                )
-                churn_risk_col = find_column(
-                    "risk_category", "risk_level", "churn_risk"
-                )
-                churn_customer_col = find_column(
-                    "CustomerID", "customer_id", "customerid"
-                )
-                churn_model_col = find_column("model_used", "model")
-                churn_label_col = find_column("label_type")
-
-                metric_cols = st.columns(3)
-                metric_cols[0].metric("Customers scored", f"{len(churn_df):,}")
-
-                if churn_risk_col:
-                    risk_values = churn_df[churn_risk_col].astype(str).str.lower()
-                    high_count = int(risk_values.isin(["high", "high risk"]).sum())
-                    medium_count = int(risk_values.isin(["medium", "medium risk"]).sum())
-                else:
-                    high_count = 0
-                    medium_count = 0
-
-                metric_cols[1].metric("High-risk customers", f"{high_count:,}")
-                metric_cols[2].metric("Medium-risk customers", f"{medium_count:,}")
-
-                if churn_metrics_file and os.path.exists(churn_metrics_file):
-                    try:
-                        churn_metrics_df = pd.read_csv(churn_metrics_file)
-                        st.markdown("#### Churn Model Comparison")
-                        st.dataframe(
-                            churn_metrics_df.round(4),
-                            use_container_width=True,
-                            hide_index=True,
-                        )
-                        st.caption(
-                            "Compare precision, recall, F1 and ROC-AUC together. "
-                            "The saved comparison determines the reported model performance."
-                        )
-                    except Exception as error:
-                        st.info(f"Could not display churn model comparison: {error}")
-
-                if churn_prob_col:
-                    churn_df[churn_prob_col] = pd.to_numeric(
-                        churn_df[churn_prob_col], errors="coerce"
-                    )
-                    churn_df["Churn Probability (%)"] = (
-                        churn_df[churn_prob_col].clip(0, 1) * 100
-                    ).round(2)
-
-                if churn_risk_col:
-                    risk_filter_values = sorted(
-                        churn_df[churn_risk_col].dropna().astype(str).unique().tolist()
-                    )
-                    selected_risks = st.multiselect(
-                        "Filter by risk category",
-                        options=risk_filter_values,
-                        default=risk_filter_values,
-                        key="churn_risk_filter",
-                    )
-                    filtered_churn_df = churn_df[
-                        churn_df[churn_risk_col].astype(str).isin(selected_risks)
-                    ].copy()
-                else:
-                    filtered_churn_df = churn_df.copy()
-                    st.info("Risk category column was not found in the prediction file.")
-
-                if churn_prob_col:
-                    filtered_churn_df = filtered_churn_df.sort_values(
-                        churn_prob_col, ascending=False, na_position="last"
-                    )
-
-                display_map = {}
-                if churn_customer_col:
-                    display_map[churn_customer_col] = "Customer ID"
-                if churn_prob_col:
-                    display_map[churn_prob_col] = "Churn Probability (0–1)"
-                if churn_risk_col:
-                    display_map[churn_risk_col] = "Risk Category"
-                if churn_model_col:
-                    display_map[churn_model_col] = "Model Used"
-                if churn_label_col:
-                    display_map[churn_label_col] = "Label Type"
-
-                display_churn_df = filtered_churn_df.rename(columns=display_map)
-                preferred_columns = [
-                    "Customer ID",
-                    "Churn Probability (%)",
-                    "Churn Probability (0–1)",
-                    "Risk Category",
-                    "Model Used",
-                    "Label Type",
-                ]
-                visible_columns = [
-                    col for col in preferred_columns if col in display_churn_df.columns
-                ]
-                if not visible_columns:
-                    visible_columns = display_churn_df.columns.tolist()
-
-                st.markdown("#### Customers to Review")
-                st.dataframe(
-                    display_churn_df[visible_columns].head(100),
-                    use_container_width=True,
-                    hide_index=True,
-                )
-                st.caption(
-                    "Showing up to 100 customers, sorted by estimated churn probability "
-                    "when that field is available."
-                )
-
-                churn_csv = filtered_churn_df.to_csv(index=False).encode("utf-8")
-                st.download_button(
-                    "📥 Download Filtered Churn Predictions",
-                    data=churn_csv,
-                    file_name="customer_churn_predictions_filtered.csv",
-                    mime="text/csv",
-                    key="download_churn_predictions",
-                )
-        except Exception as error:
-            st.warning(f"Unable to display churn predictions: {error}")
-    else:
-        st.info(
-            "Churn predictions are not available. Run "
-            "`python churn_prediction.py` from the project folder first."
-        )
-
-    # =====================================
-    # MILESTONE 3: ANOMALY ALERTS
-    # =====================================
-
-    st.markdown("---")
-    st.subheader("🚨 Unusual Sales Activity Alerts")
-    st.caption(
-        "These are unusual-order alerts for human review, not proof of fraud."
-    )
-
-    alerts_file = os.path.join("data", "fraud_alerts.csv")
-    anomalies_file = os.path.join("data", "transaction_anomalies.csv")
-
-    if os.path.exists(alerts_file):
-        try:
-            alerts_df = pd.read_csv(alerts_file)
-
-            if alerts_df.empty:
-                st.success("No anomaly alerts are currently present in the alert file.")
-            else:
-                alert_columns = st.columns(3)
-                alert_columns[0].metric("Orders flagged", f"{len(alerts_df):,}")
-
-                if "severity" in alerts_df.columns:
-                    severity_values = alerts_df["severity"].astype(str).str.lower()
-                    high_alert_count = int((severity_values == "high").sum())
-                    medium_alert_count = int((severity_values == "medium").sum())
-                else:
-                    high_alert_count = 0
-                    medium_alert_count = 0
-
-                alert_columns[1].metric("High severity", f"{high_alert_count:,}")
-                alert_columns[2].metric("Medium severity", f"{medium_alert_count:,}")
-
-                if "severity" in alerts_df.columns:
-                    severity_options = sorted(
-                        alerts_df["severity"].dropna().astype(str).unique().tolist()
-                    )
-                    selected_severities = st.multiselect(
-                        "Filter alert severity",
-                        options=severity_options,
-                        default=severity_options,
-                        key="anomaly_severity_filter",
-                    )
-                    filtered_alerts_df = alerts_df[
-                        alerts_df["severity"].astype(str).isin(selected_severities)
-                    ].copy()
-                else:
-                    filtered_alerts_df = alerts_df.copy()
-
-                if "total_amount" in filtered_alerts_df.columns:
-                    filtered_alerts_df["total_amount"] = pd.to_numeric(
-                        filtered_alerts_df["total_amount"], errors="coerce"
-                    )
-                    filtered_alerts_df = filtered_alerts_df.sort_values(
-                        "total_amount", ascending=False, na_position="last"
-                    )
-
-                st.markdown("#### Alerts Requiring Review")
-                st.dataframe(
-                    filtered_alerts_df.head(200),
-                    use_container_width=True,
-                    hide_index=True,
-                )
-                st.caption("Showing up to 200 alerts. Use the filters to narrow the list.")
-
-                alerts_csv = filtered_alerts_df.to_csv(index=False).encode("utf-8")
-                st.download_button(
-                    "📥 Download Filtered Anomaly Alerts",
-                    data=alerts_csv,
-                    file_name="fraud_alerts_filtered.csv",
-                    mime="text/csv",
-                    key="download_anomaly_alerts",
-                )
-
-                if os.path.exists(anomalies_file):
-                    with st.expander("View all analyzed orders"):
-                        try:
-                            all_anomalies_df = pd.read_csv(anomalies_file)
-                            st.write(f"Orders in analysis: {len(all_anomalies_df):,}")
-                            st.dataframe(
-                                all_anomalies_df.head(200),
-                                use_container_width=True,
-                                hide_index=True,
-                            )
-                            st.caption("The full dataset remains available in the CSV file.")
-                        except Exception as error:
-                            st.info(f"Could not load the complete anomaly results: {error}")
-        except Exception as error:
-            st.warning(f"Unable to display anomaly alerts: {error}")
-    else:
-        st.info(
-            "Anomaly alerts are not available. Run "
-            "`python anomaly_detection.py` from the project folder first."
-        )
 
     # =====================================
 
